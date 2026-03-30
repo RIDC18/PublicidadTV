@@ -1,0 +1,204 @@
+.users-page {
+  max-width: 100%;
+  margin: 0;
+}
+
+.users-card {
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  border: 1px solid var(--border);
+}
+
+.users-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.users-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.users-form {
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 180px auto;
+  gap: 12px;
+}
+
+.users-form input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+
+.users-form select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  background: #ffffff;
+}
+
+.users-form button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.users-card .error-message {
+  color: var(--danger);
+  background: #fee2e2;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.users-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f9fafb;
+  align-items: center;
+}
+
+.users-row.is-master {
+  border-color: rgba(206, 27, 25, 0.25);
+  background: rgba(206, 27, 25, 0.08);
+}
+
+.users-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.users-main input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}
+
+.users-main select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  background: #ffffff;
+}
+
+.users-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.users-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.users-date {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.users-identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.pill {
+  font-size: 0.7rem;
+  background: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.role-pill {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.role-admin {
+  background: rgba(206, 27, 25, 0.15);
+  color: #7a1212;
+}
+
+.role-editor {
+  background: rgba(255, 207, 1, 0.25);
+  color: #7a5a00;
+}
+
+.users-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.users-actions button {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+}
+
+.users-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.users-actions .btn-secondary {
+  background: #e2e8f0;
+  color: #1f2937;
+}
+
+.users-actions .btn-danger {
+  background: var(--danger);
+}
+
+.users-actions .btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .users-form {
+    grid-template-columns: 1fr;
+  }
+
+  .users-row {
+    grid-template-columns: 1fr;
+  }
+
+  .users-actions {
+    justify-content: flex-end;
+  }
+}

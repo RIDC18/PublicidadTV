@@ -1,0 +1,132 @@
+.app-header {
+  background: linear-gradient(135deg, #ce1b19 0%, #a91513 100%);
+  padding: 16px 24px;
+  color: #ffffff;
+  box-shadow: 0 12px 26px rgba(122, 18, 18, 0.28);
+  border-bottom: 4px solid var(--secondary);
+}
+
+.app-header-inner {
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.app-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-wrap {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.app-logo {
+  height: 76px;
+  width: auto;
+  object-fit: contain;
+}
+
+.app-title h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.app-title span {
+  display: block;
+  font-size: 0.82rem;
+  opacity: 0.85;
+}
+
+.app-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.user-menu {
+  position: relative;
+}
+
+.user-button {
+  background: var(--secondary);
+  color: #3a2a00;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  box-shadow: 0 6px 18px rgba(58, 42, 0, 0.2);
+}
+
+.user-button-name {
+  font-weight: 600;
+}
+
+.user-button-role {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(206, 27, 25, 0.2);
+  color: #7a1212;
+}
+
+.user-chevron {
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 10px;
+  box-shadow: 0 12px 24px rgba(58, 42, 0, 0.2);
+  padding: 6px;
+  min-width: 180px;
+  z-index: 20;
+}
+
+.user-dropdown button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.user-dropdown button:hover {
+  background: #f1f5f9;
+}
+
+@media (max-width: 900px) {
+  .app-header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .app-header-right {
+    align-self: flex-end;
+  }
+}
