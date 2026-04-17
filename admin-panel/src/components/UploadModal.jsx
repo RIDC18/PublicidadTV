@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
 import './UploadModal.css';
 
+/**
+ * Modal para seleccionar archivos a subir.
+ * @param {{ onStartUpload: (files: File[]) => void, onClose: () => void }} props
+ * @returns {JSX.Element}
+ */
 function UploadModal({ onStartUpload, onClose }) {
   const [files, setFiles] = useState([]);
   const [error, setError] = useState(null);
 
+  /**
+   * Maneja la selección de archivos.
+   * @param {React.ChangeEvent<HTMLInputElement>} event
+   */
   const handleFileChange = (event) => {
     const selected = Array.from(event.target.files || []);
     if (selected.length > 5) {
@@ -16,6 +25,10 @@ function UploadModal({ onStartUpload, onClose }) {
     setFiles(selected);
   };
 
+  /**
+   * Envía la selección al padre para iniciar la subida.
+   * @param {React.FormEvent<HTMLFormElement>} event
+   */
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!files.length) {

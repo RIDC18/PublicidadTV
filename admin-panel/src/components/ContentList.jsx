@@ -1,8 +1,15 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import UploadModal from './UploadModal'; // Importar el nuevo componente
+import UploadStatusPanel from './UploadStatusPanel';
 import { SERVER_URL } from '../config'; // Usaremos una constante para la URL del servidor
+import { formatBytes, formatDate } from '../utils/formatters';
+import { useUploads } from '../uploads/UploadContext';
 import './ContentList.css';
 
+/**
+ * Renderiza el panel de contenido multimedia y gestiona la subida.
+ * @returns {JSX.Element}
+ */
 function ContentList() {
   const [playlist, setPlaylist] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -10,9 +17,13 @@ function ContentList() {
   const [isModalOpen, setIsModalOpen] = useState(false); // Estado para el modal
   const [syncing, setSyncing] = useState(false);
   const [storage, setStorage] = useState(null);
-  const [uploads, setUploads] = useState([]);
-  const [spaceAlert, setSpaceAlert] = useState(null);
+  const { startUpload } = useUploads();
+  const isMountedRef = useRef(true);
 
+  /**
+   * Carga la playlist actual desde el backend.
+   * @returns {Promise<void>}
+   */
   const loadPlaylist = useCallback(() => {
     const apiUrl = `${SERVER_URL}/api/playlist/default`;
     return fetch(apiUrl, { credentials: 'include' })
@@ -25,6 +36,10 @@ function ContentList() {
       });
   }, [SERVER_URL]);
 
+  /**
+   * Obtiene el resumen de almacenamiento disponible.
+   * @returns {Promise<void>}
+   */
   const loadStorage = useCallback(async () => {
     try {
       const response = await fetch(`${SERVER_URL}/api/storage`, { credentials: 'include' });
@@ -48,78 +63,43 @@ function ContentList() {
       });
   }, [loadPlaylist, loadStorage]);
 
-  const updateUpload = useCallback((id, patch) => {
-    setUploads((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
-  }, []);
+  useEffect(() => {
+    const hasProcessing = playlist.some((item) => item.status === 'processing');
+    if (!hasProcessing) return undefined;
+    const interval = setInterval(() => {
+      loadPlaylist();
+      loadStorage();
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [playlist, loadPlaylist, loadStorage]);
 
-  const removeUpload = useCallback((id) => {
-    setUploads((prev) => prev.filter((item) => item.id !== id));
-  }, []);
-
-  const handleStartUpload = useCallback((selectedFiles) => {
-    const files = Array.from(selectedFiles || []).slice(0, 5);
-    if (!files.length) return;
-
-    const uploadId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-    const label = files.length === 1 ? files[0].name : `${files.length} archivos`;
-    setUploads((prev) => [
-      ...prev,
-      { id: uploadId, label, progress: 0, status: 'uploading', message: '' },
-    ]);
-
-    const formData = new FormData();
-    files.forEach((file) => formData.append('media', file));
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${SERVER_URL}/api/upload`);
-    xhr.withCredentials = true;
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        const percent = Math.round((event.loaded / event.total) * 100);
-        updateUpload(uploadId, { progress: percent });
-      }
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
     };
+  }, []);
 
-    xhr.onload = () => {
-      const success = xhr.status >= 200 && xhr.status < 300;
-      if (success) {
-        let payload = null;
-        try {
-          payload = JSON.parse(xhr.responseText);
-        } catch (err) {
-          // ignore parse error
-        }
-        const items = payload?.items || [];
+  /**
+   * Inicia la subida en lote de archivos seleccionados.
+   * @param {File[]|FileList} selectedFiles
+   */
+  const handleStartUpload = useCallback((selectedFiles) => {
+    startUpload(selectedFiles, {
+      onSuccess: (items) => {
+        if (!isMountedRef.current) return;
         if (items.length) {
           setPlaylist((prev) => [...prev, ...items]);
         }
-        updateUpload(uploadId, { progress: 100, status: 'done', message: 'Subida completada.' });
         loadStorage();
-        setTimeout(() => removeUpload(uploadId), 5000);
-        return;
-      }
+      },
+    });
+  }, [loadStorage, startUpload]);
 
-      let message = 'Falló la subida del archivo.';
-      try {
-        const data = JSON.parse(xhr.responseText);
-        if (data?.message) message = data.message;
-      } catch (err) {
-        // ignore parse error
-      }
-      updateUpload(uploadId, { status: 'error', message });
-      if (message.toLowerCase().includes('espacio insuficiente')) {
-        setSpaceAlert('Espacio insuficiente. Elimina contenido ya no utilizado para liberar espacio.');
-      }
-    };
-
-    xhr.onerror = () => {
-      updateUpload(uploadId, { status: 'error', message: 'Error de red al subir archivos.' });
-    };
-
-    xhr.send(formData);
-  }, [SERVER_URL, loadStorage, removeUpload, updateUpload]);
-
+  /**
+   * Solicita al backend sincronizar pantallas.
+   * @returns {Promise<void>}
+   */
   const handleForceRefresh = async () => {
     setSyncing(true);
     try {
@@ -137,6 +117,11 @@ function ContentList() {
     }
   };
 
+  /**
+   * Elimina un ítem de la playlist.
+   * @param {string} itemId
+   * @returns {Promise<void>}
+   */
   const handleDelete = async (itemId) => {
     if (!window.confirm('¿Estás seguro de que quieres eliminar este elemento?')) {
       return;
@@ -160,7 +145,13 @@ function ContentList() {
     }
   };
 
-  const getDisplayName = (url) => {
+  /**
+   * Obtiene un nombre legible desde la URL del archivo.
+   * @param {string} url
+   * @returns {string}
+   */
+  const getDisplayName = (url, fallbackName) => {
+    if (fallbackName) return fallbackName;
     if (!url) return 'sin-nombre';
     try {
       if (url.startsWith('http')) {
@@ -179,28 +170,7 @@ function ContentList() {
     return parts[parts.length - 1] || url;
   };
 
-  const formatBytes = (bytes) => {
-    if (!Number.isFinite(bytes) || bytes <= 0) return '—';
-    const units = ['B', 'KB', 'MB', 'GB'];
-    let value = bytes;
-    let unitIndex = 0;
-    while (value >= 1024 && unitIndex < units.length - 1) {
-      value /= 1024;
-      unitIndex += 1;
-    }
-    const precision = value >= 100 ? 0 : value >= 10 ? 1 : 2;
-    return `${value.toFixed(precision)} ${units[unitIndex]}`;
-  };
-
-  const formatDate = (timestamp) => {
-    const numeric = Number(timestamp);
-    if (!Number.isFinite(numeric)) return '—';
-    try {
-      return new Date(numeric).toLocaleString();
-    } catch (err) {
-      return '—';
-    }
-  };
+  // Safe refactor: usar formateadores compartidos evita duplicación.
 
   const storageDisplay = useMemo(() => {
     if (!storage) return null;
@@ -254,27 +224,11 @@ function ContentList() {
         </div>
       </div>
 
+      <UploadStatusPanel />
+
       {loading && <p>Cargando contenido...</p>}
       {error && <p className="error-message">Error: {error}</p>}
       
-      {uploads.length > 0 && (
-        <div className="upload-status-panel">
-          <h3>Subidas en progreso</h3>
-          {uploads.map((upload) => (
-            <div key={upload.id} className={`upload-row ${upload.status}`}>
-              <div className="upload-row-header">
-                <span>{upload.label}</span>
-                <span>{upload.progress}%</span>
-              </div>
-              <div className="upload-bar">
-                <div style={{ width: `${upload.progress}%` }} />
-              </div>
-              {upload.message && <div className="upload-message">{upload.message}</div>}
-            </div>
-          ))}
-        </div>
-      )}
-
       {!loading && !error && (
         <ul className="media-list">
           {playlist.map((item) => (
@@ -282,6 +236,10 @@ function ContentList() {
               <div className="media-preview">
                 {item.type === 'image' ? (
                   <img src={`${SERVER_URL}${item.url}`} alt={item.url} />
+                ) : item.status === 'processing' ? (
+                  <div className="media-placeholder">Procesando...</div>
+                ) : item.thumbnailUrl ? (
+                  <img src={`${SERVER_URL}${item.thumbnailUrl}`} alt={item.originalName || item.url} />
                 ) : (
                   <video src={`${SERVER_URL}${item.url}`} muted />
                 )}
@@ -289,17 +247,39 @@ function ContentList() {
               <div className="media-info">
                 <div className="media-meta">
                   <span className={`media-type media-type-${item.type}`}>{item.type}</span>
+                  {item.status && item.status !== 'ready' && (
+                    <span className={`media-status media-status-${item.status}`}>{item.status}</span>
+                  )}
                   <span className="media-duration">
                     {item.type === 'video'
                       ? 'auto'
                       : `${(Number.isFinite(item.duration) ? item.duration : 0) / 1000}s`}
                   </span>
                 </div>
-                <span className="media-name" title={item.url}>{getDisplayName(item.url)}</span>
+                <span className="media-name" title={item.originalName || item.url}>
+                  {getDisplayName(item.url, item.originalName)}
+                </span>
                 <div className="media-submeta">
                   <span>{formatBytes(item.size)}</span>
                   <span>{formatDate(item.createdAt)}</span>
                 </div>
+                {item.status === 'processing' && (
+                  <div className="media-progress">
+                    <div className="media-progress-bar">
+                      <div style={{ width: `${Math.min(item.progress || 0, 99)}%` }} />
+                    </div>
+                    <span>{item.progress || 0}%</span>
+                  </div>
+                )}
+                {item.status === 'error' && item.errorMessage && (
+                  <div className="media-error">{item.errorMessage}</div>
+                )}
+                {item.status === 'error' && item.errorDetails && (
+                  <details className="media-error-details">
+                    <summary>Detalles técnicos</summary>
+                    <pre>{String(item.errorDetails)}</pre>
+                  </details>
+                )}
               </div>
               <div className="media-actions">
                 <button onClick={() => handleDelete(item.id)} className="delete-button">
@@ -309,18 +289,6 @@ function ContentList() {
             </li>
           ))}
         </ul>
-      )}
-
-      {spaceAlert && (
-        <div className="storage-modal-overlay">
-          <div className="storage-modal">
-            <h3>Espacio insuficiente</h3>
-            <p>{spaceAlert}</p>
-            <button type="button" onClick={() => setSpaceAlert(null)}>
-              Aceptar
-            </button>
-          </div>
-        </div>
       )}
     </div>
   );

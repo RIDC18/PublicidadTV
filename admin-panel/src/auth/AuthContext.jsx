@@ -3,10 +3,19 @@ import { SERVER_URL } from '../config';
 
 const AuthContext = createContext(null);
 
+/**
+ * Proveedor de autenticación.
+ * @param {{ children: React.ReactNode }} props
+ * @returns {JSX.Element}
+ */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  /**
+   * Refresca la sesión desde el backend.
+   * @returns {Promise<void>}
+   */
   const refreshSession = useCallback(async () => {
     try {
       const response = await fetch(`${SERVER_URL}/api/session`, {
@@ -28,6 +37,12 @@ export function AuthProvider({ children }) {
     refreshSession();
   }, [refreshSession]);
 
+  /**
+   * Inicia sesión con credenciales.
+   * @param {string} username
+   * @param {string} password
+   * @returns {Promise<Object>}
+   */
   const login = async (username, password) => {
     const response = await fetch(`${SERVER_URL}/api/login`, {
       method: 'POST',
@@ -52,6 +67,10 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  /**
+   * Cierra la sesión actual.
+   * @returns {Promise<void>}
+   */
   const logout = async () => {
     try {
       await fetch(`${SERVER_URL}/api/logout`, {
@@ -78,6 +97,10 @@ export function AuthProvider({ children }) {
   );
 }
 
+/**
+ * Hook para acceder al contexto de autenticación.
+ * @returns {{ user: Object|null, loading: boolean, login: Function, logout: Function, refreshSession: Function }}
+ */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

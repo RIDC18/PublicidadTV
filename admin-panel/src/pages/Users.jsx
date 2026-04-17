@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { SERVER_URL } from '../config';
 import { useAuth } from '../auth/AuthContext';
+import { formatDate } from '../utils/formatters';
 import './Users.css';
 
 const ROLE_LABELS = {
@@ -8,6 +9,10 @@ const ROLE_LABELS = {
   editor: 'Editor',
 };
 
+/**
+ * Pantalla de administración de usuarios.
+ * @returns {JSX.Element}
+ */
 function Users() {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState([]);
@@ -41,15 +46,7 @@ function Users() {
     loadUsers();
   }, [loadUsers]);
 
-  const formatDate = (timestamp) => {
-    const numeric = Number(timestamp);
-    if (!Number.isFinite(numeric)) return '—';
-    try {
-      return new Date(numeric).toLocaleString();
-    } catch (err) {
-      return '—';
-    }
-  };
+  // Safe refactor: formateo de fechas centralizado en utils.
 
   const handleCreateChange = (event) => {
     const { name, value } = event.target;

@@ -1,0 +1,55 @@
+{
+  "playlist": {
+    "id": "default",
+    "items": [
+      {
+        "id": "bzr6O2VvfZlg5Sd5TDjhk",
+        "type": "video",
+        "status": "ready",
+        "progress": 100,
+        "duration": 31580,
+        "url": "/uploads/hls/bzr6O2VvfZlg5Sd5TDjhk/master.m3u8",
+        "hlsUrl": "/uploads/hls/bzr6O2VvfZlg5Sd5TDjhk/master.m3u8",
+        "thumbnailUrl": "/uploads/hls/bzr6O2VvfZlg5Sd5TDjhk/thumb.jpg",
+        "size": 25456187,
+        "hasAudio": true,
+        "createdAt": 1775650899715,
+        "originalName": "Christian.ComunicaciÃ³n.1920x1080.25f.mov"
+      }
+    ],
+    "updatedAt": 1775650914208
+  },
+  "users": [
+    {
+      "id": "k4L6vUV99i6h2DjdqtYNv",
+      "username": "Admin",
+      "passwordHash": "$2b$10$.imRA4ac2keepqk5To/PFe9iDyenE6/WgrllbiHPYvZ8lhJmZe.rm",
+      "createdAt": 1774885138554,
+      "isMaster": true,
+      "role": "admin",
+      "email": "",
+      "fullName": "Admin"
+    },
+    {
+      "id": "kDUbPQspLa-Oveu_XOmS_",
+      "username": "lirojas",
+      "passwordHash": "$2b$10$FaFpejhuOI9o9Q9Dd6VHgeh3uhQWPPotU9d4YTr7BJ5pf/4upbmH6",
+      "createdAt": 1774887904481,
+      "isMaster": false,
+      "role": "editor",
+      "updatedAt": 1774891513255,
+      "email": "lirojas@uaa.edu.py",
+      "fullName": "lirojas"
+    },
+    {
+      "id": "z1jJ1lbwyhXqS52bYSdiQ",
+      "username": "aurelio@uaa.edu.py",
+      "email": "aurelio@uaa.edu.py",
+      "fullName": "Aurelio Vera",
+      "passwordHash": "$2b$10$o2jZm.1PbK1rZHytmJnHielMWFmxjdeDJw32YUlbKPuEUczy6bwg6",
+      "createdAt": 1774892977404,
+      "isMaster": false,
+      "role": "admin"
+    }
+  ]
+}

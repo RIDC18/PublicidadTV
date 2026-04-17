@@ -3,6 +3,10 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import './Sidebar.css';
 
+/**
+ * Barra lateral de navegación.
+ * @returns {JSX.Element|null}
+ */
 function Sidebar() {
   const { user } = useAuth();
 

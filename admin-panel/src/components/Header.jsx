@@ -3,12 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import './Header.css';
 
+/**
+ * Encabezado principal del panel.
+ * @returns {JSX.Element|null}
+ */
 function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
+  /**
+   * Cierra la sesión actual.
+   * @returns {Promise<void>}
+   */
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });

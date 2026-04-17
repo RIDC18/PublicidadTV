@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import './Login.css';
 
+/**
+ * Pantalla de inicio de sesión.
+ * @returns {JSX.Element}
+ */
 function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
